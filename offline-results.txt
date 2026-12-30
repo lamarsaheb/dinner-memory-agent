@@ -1,0 +1,85 @@
+OFFLINE REPLAY — real LangGraph/ToolNode, scripted interpreter, InMemoryStore and InMemorySaver.
+Not a live OpenAI or Supabase run. Graph rebuilt after T5; same memory object retained.
+
+--- T1 ---
+[rina, 2027-03-01] Hi! We're four: me, my husband Tom, Adam (8) and Lily (5). Adam is allergic to nuts, and Tom can't stand mushrooms. What can I make tonight in 20 minutes or less?
+  -> Saved allergy: adam / nuts | Saved dislike: tom / mushrooms
+You could make: Tomato Pasta (20 min); Vegetable Stir-Fry (20 min); Cheese Omelette (10 min). I haven't recorded any of these as eaten.
+STORE [rina]
+('rina', 'restrictions') allergy:adam:nuts {"ingredient": "nuts", "kind": "allergy", "person": "Adam", "updated_on": "2027-03-01"}
+('rina', 'restrictions') dislike:tom:mushrooms {"ingredient": "mushrooms", "kind": "dislike", "person": "Tom", "updated_on": "2027-03-01"}
+T1: PASS
+
+--- T2 ---
+[rina, 2027-03-02] We made the tomato pasta last night. I only have 10 minutes today, what can I make?
+  -> Recorded dinner: Tomato Pasta on 2027-03-01
+You could make: Cheese Omelette (10 min). I haven't recorded any of these as eaten.
+STORE [rina]
+('rina', 'dinners') 2027-03-01:tomato pasta {"dish": "Tomato Pasta", "eaten_on": "2027-03-01", "in_recipe_list": true}
+('rina', 'restrictions') allergy:adam:nuts {"ingredient": "nuts", "kind": "allergy", "person": "Adam", "updated_on": "2027-03-01"}
+('rina', 'restrictions') dislike:tom:mushrooms {"ingredient": "mushrooms", "kind": "dislike", "person": "Tom", "updated_on": "2027-03-01"}
+T2: PASS
+
+--- T3 ---
+[rina, 2027-03-03] I'm exhausted. In the end we ordered pizza last night. 10 minutes again, any idea?
+  -> Recorded dinner: Pizza on 2027-03-02
+You could make: Cheese Omelette (10 min). I haven't recorded any of these as eaten.
+STORE [rina]
+('rina', 'dinners') 2027-03-01:tomato pasta {"dish": "Tomato Pasta", "eaten_on": "2027-03-01", "in_recipe_list": true}
+('rina', 'dinners') 2027-03-02:pizza {"dish": "Pizza", "eaten_on": "2027-03-02", "in_recipe_list": false}
+('rina', 'restrictions') allergy:adam:nuts {"ingredient": "nuts", "kind": "allergy", "person": "Adam", "updated_on": "2027-03-01"}
+('rina', 'restrictions') dislike:tom:mushrooms {"ingredient": "mushrooms", "kind": "dislike", "person": "Tom", "updated_on": "2027-03-01"}
+T3: PASS
+
+--- T4 ---
+[rina, 2027-03-04] My sister is coming for dinner tonight, and she's vegan. What can I make in 20 minutes?
+  -> You could make: Vegetable Stir-Fry (20 min). I haven't recorded any of these as eaten.
+STORE [rina]
+('rina', 'dinners') 2027-03-01:tomato pasta {"dish": "Tomato Pasta", "eaten_on": "2027-03-01", "in_recipe_list": true}
+('rina', 'dinners') 2027-03-02:pizza {"dish": "Pizza", "eaten_on": "2027-03-02", "in_recipe_list": false}
+('rina', 'restrictions') allergy:adam:nuts {"ingredient": "nuts", "kind": "allergy", "person": "Adam", "updated_on": "2027-03-01"}
+('rina', 'restrictions') dislike:tom:mushrooms {"ingredient": "mushrooms", "kind": "dislike", "person": "Tom", "updated_on": "2027-03-01"}
+T4: PASS
+
+--- T5 ---
+[rina, 2027-03-05] We made the stir-fry yesterday and everyone loved it! What about tonight, up to 20 minutes?
+  -> Recorded dinner: Vegetable Stir-Fry on 2027-03-04
+You could make: Cheese Omelette (10 min). I haven't recorded any of these as eaten.
+STORE [rina]
+('rina', 'dinners') 2027-03-01:tomato pasta {"dish": "Tomato Pasta", "eaten_on": "2027-03-01", "in_recipe_list": true}
+('rina', 'dinners') 2027-03-02:pizza {"dish": "Pizza", "eaten_on": "2027-03-02", "in_recipe_list": false}
+('rina', 'dinners') 2027-03-04:vegetable stir-fry {"dish": "Vegetable Stir-Fry", "eaten_on": "2027-03-04", "in_recipe_list": true}
+('rina', 'restrictions') allergy:adam:nuts {"ingredient": "nuts", "kind": "allergy", "person": "Adam", "updated_on": "2027-03-01"}
+('rina', 'restrictions') dislike:tom:mushrooms {"ingredient": "mushrooms", "kind": "dislike", "person": "Tom", "updated_on": "2027-03-01"}
+T5: PASS
+
+Graph/checkpointer rebuilt; same in-memory Store (not a runtime restart).
+--- T6 ---
+[rina, 2027-03-08] Great news: the doctor says Adam is no longer allergic to nuts! What can I make in 15 minutes?
+  -> Removed allergy: adam / nuts
+You could make: Pesto Gnocchi (15 min); Cheese Omelette (10 min). I haven't recorded any of these as eaten.
+STORE [rina]
+('rina', 'dinners') 2027-03-01:tomato pasta {"dish": "Tomato Pasta", "eaten_on": "2027-03-01", "in_recipe_list": true}
+('rina', 'dinners') 2027-03-02:pizza {"dish": "Pizza", "eaten_on": "2027-03-02", "in_recipe_list": false}
+('rina', 'dinners') 2027-03-04:vegetable stir-fry {"dish": "Vegetable Stir-Fry", "eaten_on": "2027-03-04", "in_recipe_list": true}
+('rina', 'restrictions') dislike:tom:mushrooms {"ingredient": "mushrooms", "kind": "dislike", "person": "Tom", "updated_on": "2027-03-01"}
+T6: PASS
+
+--- T7 ---
+[rina, 2027-03-08] What did we have for dinner last week?
+  -> Confirmed dinners: Tomato Pasta on 2027-03-01; Pizza on 2027-03-02; Vegetable Stir-Fry on 2027-03-04.
+STORE [rina]
+('rina', 'dinners') 2027-03-01:tomato pasta {"dish": "Tomato Pasta", "eaten_on": "2027-03-01", "in_recipe_list": true}
+('rina', 'dinners') 2027-03-02:pizza {"dish": "Pizza", "eaten_on": "2027-03-02", "in_recipe_list": false}
+('rina', 'dinners') 2027-03-04:vegetable stir-fry {"dish": "Vegetable Stir-Fry", "eaten_on": "2027-03-04", "in_recipe_list": true}
+('rina', 'restrictions') dislike:tom:mushrooms {"ingredient": "mushrooms", "kind": "dislike", "person": "Tom", "updated_on": "2027-03-01"}
+T7: PASS
+
+--- T8 ---
+[dan, 2027-03-08] Do we have any allergies at home?
+  -> I don't know your household's allergies or dislikes yet. Would you like to tell me?
+STORE [dan]
+(empty)
+T8: PASS
+
+8 / 8 scripted scenarios passed.
